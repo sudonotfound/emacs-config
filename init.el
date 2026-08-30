@@ -25,6 +25,9 @@
 ;; 基本設定
 ;;; ============================================================
 
+;; 外部でファイルが変更されたら自動リロード
+(global-auto-revert-mode t)
+
 ;; C-h をバックスペースに変更
 (global-set-key (kbd "C-h") 'delete-backward-char)
 
@@ -237,6 +240,32 @@
 
 
 ;;; ============================================================
+;; Markdown
+;;; ============================================================
+
+(use-package markdown-mode
+  :mode ("\\.md\\'" . gfm-mode)
+  :custom
+  (markdown-command "pandoc")
+  (markdown-fontify-code-blocks-natively t)
+  :bind (:map markdown-mode-map
+              ("C-c C-e" . markdown-preview)))
+
+(use-package obsidian
+  :demand t
+  :custom
+  (obsidian-directory "~/Documents/Obsidian Vault")
+  (obsidian-inbox-directory "00_Inbox")
+  :config
+  (global-obsidian-mode t)
+  :bind (:map obsidian-mode-map
+              ("C-c C-o" . obsidian-follow-link-at-point)
+              ("C-c C-b" . obsidian-backlink-jump)
+              ("C-c C-l" . obsidian-insert-link)
+              ("M-o"     . obsidian-jump)))
+
+
+;;; ============================================================
 ;; LSP (Language Server Protocol)
 ;;; ============================================================
 
@@ -413,12 +442,29 @@
                            doom-themes exec-path-from-shell flycheck
                            git-gutter helpful hide-mode-line
                            highlight-indent-guides imenu-list ivy-rich
-                           lsp-ivy lsp-ui magit minimap neotree
+                           lsp-ivy lsp-ui magit markdown-mode minimap neotree
                            org-bullets org-pomodoro prettier-js
                            rainbow-delimiters smartparens
                            typescript-mode undo-tree
                            volatile-highlights vterm-toggle
                            yasnippet-snippets)))
+;;; ============================================================
+;; Obsidian
+;;; ============================================================
+
+(defun open-obsidian ()
+  "ObsidianアプリをMacで開く"
+  (interactive)
+  (shell-command "open -a Obsidian"))
+
+(defun open-obsidian-vault ()
+  "ObsidianのVaultをEmacsで開く"
+  (interactive)
+  (find-file "/Users/ueharakousuke/Documents/Obsidian Vault"))
+
+(global-set-key (kbd "C-c o o") 'open-obsidian)
+(global-set-key (kbd "C-c o v") 'open-obsidian-vault)
+
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
