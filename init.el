@@ -1,4 +1,15 @@
-;;; init.el --- Emacs configuration
+;;; init.el --- Emacs configuration  -*- lexical-binding: t -*-
+
+;;; ============================================================
+;; ネイティブコンパイル
+;;; ============================================================
+
+(when (and (fboundp 'native-comp-available-p) (native-comp-available-p))
+  ;; バックグラウンドのコンパイル警告で *Warnings* バッファを開かない
+  (setq native-comp-async-report-warnings-errors 'silent)
+  ;; パッケージのインストール時にネイティブコンパイルする
+  (setq package-native-compile t))
+
 
 ;;; ============================================================
 ;; パッケージ管理
@@ -62,10 +73,25 @@
 
 
 ;;; ============================================================
+;; GUI (Emacs.app で起動したときだけ)
+;;; ============================================================
+
+(when (display-graphic-p)
+  ;; Option を Meta、Command を Super にする (Cmd+C/V/S は Mac と同じ動作)
+  (setq ns-option-modifier  'meta
+        ns-command-modifier 'super)
+  ;; 英数字・日本語とも HackGen Console NF で表示する (brew install --cask font-hackgen-nerd)
+  (set-face-attribute 'default nil :family "HackGen Console NF" :height 150)
+  (set-fontset-font t 'japanese-jisx0208 (font-spec :family "HackGen Console NF"))
+  ;; トラックパッドのスクロールを滑らかにする
+  (pixel-scroll-precision-mode t))
+
+
+;;; ============================================================
 ;; UI / テーマ
 ;;; ============================================================
 
-;; アイコンフォント (初回は M-x nerd-icons-install-fonts を実行)
+;; アイコンフォント (brew install --cask font-symbols-only-nerd-font で導入済み)
 (use-package nerd-icons)
 
 ;; テーマ: doom-dracula
@@ -250,6 +276,11 @@
   (markdown-fontify-code-blocks-natively t)
   :bind (:map markdown-mode-map
               ("C-c C-e" . markdown-preview)))
+
+;; obsidian が依存する elgrep は終了のたびに elgrep-data.el を lexical-binding の宣言なしで
+;; 書き直すため、Emacs 31 で出るこのファイルの警告だけを表示しない
+(add-to-list 'warning-suppress-types
+             '(files missing-lexbind-cookie "~/.emacs.d/elgrep-data.el"))
 
 (use-package obsidian
   :demand t
