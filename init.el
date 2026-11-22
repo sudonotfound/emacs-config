@@ -435,6 +435,22 @@
 
 
 ;;; ============================================================
+;; AI エージェント (ACP)
+;;; ============================================================
+
+;; Claude Code を ACP 経由で Emacs のバッファとして動かす
+;; 事前に npm install -g @agentclientprotocol/claude-agent-acp が必要
+;; 認証は Claude Code のログインを使う (agent-shell の既定値)
+;; キーバインドは検証後に決めるため、いまは M-x から起動する
+;;   M-x agent-shell                   : 起動 (既存があれば切り替え)
+;;   M-x agent-shell-new-worktree-shell : git worktree を作って起動
+(use-package agent-shell
+  :custom
+  ;; エージェントの選択を省略して Claude Code で起動する
+  (agent-shell-preferred-agent-config 'claude-code))
+
+
+;;; ============================================================
 ;; ユーティリティ
 ;;; ============================================================
 
