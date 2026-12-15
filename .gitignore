@@ -9,3 +9,6 @@ eshell/
 .DS_Store
 .lsp-session-v1
 elgrep-data.el
+agent/
+eln-cache/
+tramp
